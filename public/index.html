@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Video Downloader — تحميل الفيديو من تيك توك ويوتيوب وإنستغرام وفيسبوك وX</title>
+  <meta name="description" content="حمّل الفيديو من TikTok وYouTube وInstagram وFacebook وX بجودته الأصلية مجانًا وبدون تسجيل." />
+  <meta name="theme-color" content="#0a0a1f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta property="og:title" content="Video Downloader" />
+  <meta property="og:description" content="Download videos from TikTok, YouTube, Instagram, Facebook & X in original quality." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span><span class="grid"></span></div>
+
+  <header class="nav">
+    <a class="brand" href="/" aria-label="Video Downloader">
+      <span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4.5-4.5M12 14 7.5 9.5M4 17v1.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="brand-name">Video<b>Downloader</b></span>
+    </a>
+    <nav class="links">
+      <a href="#how" data-i18n="nav.how">طريقة الاستخدام</a>
+      <a href="#features" data-i18n="nav.features">المميزات</a>
+      <a href="#faq" data-i18n="nav.faq">الأسئلة الشائعة</a>
+    </nav>
+    <button class="lang" id="langBtn" type="button" aria-label="Change language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span id="langLabel">English</span></button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="badge"><span class="dot"></span><span data-i18n="hero.badge">مجاني • بدون تسجيل • بدون حفظ لبياناتك</span></div>
+      <h1><span data-i18n="hero.title1">حمّل أي فيديو</span><br /><span class="grad" data-i18n="hero.title2">بجودته الأصلية</span></h1>
+      <p class="sub" data-i18n="hero.subtitle">الصق رابط الفيديو من TikTok أو YouTube أو Instagram أو Facebook أو X، واختر الجودة، واحفظه على جهازك خلال ثوانٍ.</p>
+
+      <form class="box" id="form" novalidate autocomplete="off">
+        <div class="field">
+          <span class="field-icon" id="fieldIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+          <input id="url" name="url" type="url" inputmode="url" dir="ltr" spellcheck="false" autocapitalize="off" enterkeyhint="go" data-i18n-ph="input.placeholder" placeholder="الصق رابط الفيديو هنا…" aria-label="Video URL" />
+          <button type="button" class="ghost" id="pasteBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 5H6.5A1.5 1.5 0 0 0 5 6.5v13A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-13A1.5 1.5 0 0 0 17.5 5H16" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span data-i18n="input.paste">لصق</span></button>
+          <button type="button" class="ghost hidden" id="clearBtn" aria-label="Clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        </div>
+        <button class="cta" id="submitBtn" type="submit">
+          <span class="spinner" aria-hidden="true"></span>
+          <svg class="cta-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="cta-text" data-i18n="btn.download">تحميل الفيديو</span>
+        </button>
+      </form>
+
+      <div class="platforms" id="platforms">
+        <span class="pl-label" id="detectLabel" data-i18n="detect.supported">المنصات المدعومة</span>
+        <div class="chips">
+          <span class="chip" data-p="tiktok"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.7 5.7 0 1 0 4.9 5.7V9.1a7.4 7.4 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.2-1.6Z"/></svg>TikTok</span>
+          <span class="chip" data-p="youtube"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8ZM10 15V9l5.2 3L10 15Z"/></svg>YouTube</span>
+          <span class="chip" data-p="instagram"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M7.5 3h9A4.5 4.5 0 0 1 21 7.5v9a4.5 4.5 0 0 1-4.5 4.5h-9A4.5 4.5 0 0 1 3 16.5v-9A4.5 4.5 0 0 1 7.5 3Z"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></svg>Instagram</span>
+          <span class="chip" data-p="facebook"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7A10 10 0 0 0 22 12Z"/></svg>Facebook</span>
+          <span class="chip" data-p="x"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M17.8 3h3.1l-6.8 7.7 8 10.3h-6.3l-4.9-6.4L5.3 21H2.2l7.3-8.3L1.9 3h6.4l4.4 5.9L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z"/></svg>X</span>
+        </div>
+      </div>
+
+      <div class="alert hidden" id="alert" role="alert"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5v5.5M12 16.5v.01" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span id="alertText"></span></div>
+
+      <!-- Skeleton while analyzing -->
+      <div class="result card skeleton hidden" id="skeleton" aria-hidden="true">
+        <div class="media sk"></div>
+        <div class="details"><div class="sk line w80"></div><div class="sk line w50"></div><div class="sk-grid"><div class="sk opt"></div><div class="sk opt"></div><div class="sk opt"></div><div class="sk opt"></div></div></div>
+      </div>
+
+      <!-- Result -->
+      <section class="result card hidden" id="result" aria-live="polite">
+        <div class="media">
+          <div class="preview" id="preview">
+            <img id="thumb" alt="" referrerpolicy="no-referrer" loading="lazy" />
+            <button type="button" class="play" id="playBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor"/></svg><span class="sr" data-i18n="result.playPreview">تشغيل المعاينة</span></button>
+            <span class="duration" id="duration"></span>
+            <span class="pbadge" id="pbadge"></span>
+          </div>
+        </div>
+        <div class="details">
+          <h2 class="title" id="title" dir="auto"></h2>
+          <p class="meta" id="meta"></p>
+          <div class="wm hidden" id="wm"></div>
+
+          <div id="choose">
+            <h3 class="h3" data-i18n="result.choose">اختر الجودة والصيغة</h3>
+            <div class="tabs" role="tablist">
+              <button type="button" class="tab active" data-kind="video" role="tab"><span data-i18n="result.video">فيديو</span></button>
+              <button type="button" class="tab" data-kind="audio" role="tab"><span data-i18n="result.audio">صوت فقط</span></button>
+            </div>
+            <div class="options" id="options" role="radiogroup"></div>
+            <div class="actions">
+              <button type="button" class="cta small" id="startBtn"><svg class="cta-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="result.start">ابدأ التحميل</span></button>
+              <button type="button" class="ghost-btn" id="newBtn" data-i18n="result.new">رابط جديد</button>
+            </div>
+            <p class="consent" data-i18n="consent">أؤكد أن لدي الحق في تحميل هذا المحتوى للاستخدام الشخصي.</p>
+          </div>
+
+          <div class="progress hidden" id="progress">
+            <div class="p-head"><span id="pStatus"></span><span class="p-pct" id="pPct">0%</span></div>
+            <div class="bar"><span id="pBar"></span></div>
+            <div class="p-meta"><span id="pSize"></span><span id="pSpeed"></span><span id="pEta"></span></div>
+            <div class="actions">
+              <button type="button" class="ghost-btn" id="cancelBtn" data-i18n="btn.cancel">إلغاء</button>
+            </div>
+          </div>
+
+          <div class="done hidden" id="done">
+            <div class="done-head"><span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b data-i18n="status.ready">الملف جاهز!</b><small id="doneFile" dir="auto"></small></div></div>
+            <div class="actions">
+              <a class="cta small" id="saveBtn" href="#" download><svg class="cta-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="btn.save">حفظ الملف</span></a>
+              <button type="button" class="ghost-btn" id="againBtn" data-i18n="btn.again">تحميل جودة أخرى</button>
+              <button type="button" class="ghost-btn" id="newBtn2" data-i18n="result.new">رابط جديد</button>
+            </div>
+            <p class="hint" data-i18n="ready.hint"></p>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section class="section" id="how">
+      <h2 class="h2" data-i18n="how.title">ثلاث خطوات فقط</h2>
+      <div class="steps">
+        <div class="step card"><span class="num">1</span><h3 data-i18n="how.s1t">انسخ الرابط</h3><p data-i18n="how.s1d"></p></div>
+        <div class="step card"><span class="num">2</span><h3 data-i18n="how.s2t">الصق واضغط تحميل</h3><p data-i18n="how.s2d"></p></div>
+        <div class="step card"><span class="num">3</span><h3 data-i18n="how.s3t">احفظ على جهازك</h3><p data-i18n="how.s3d"></p></div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <h2 class="h2" data-i18n="feat.title">لماذا Video Downloader؟</h2>
+      <div class="features">
+        <div class="feature card"><span class="ficon">4K</span><h3 data-i18n="feat.f1t"></h3><p data-i18n="feat.f1d"></p></div>
+        <div class="feature card"><span class="ficon"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" fill="currentColor"/></svg></span><h3 data-i18n="feat.f2t"></h3><p data-i18n="feat.f2d"></p></div>
+        <div class="feature card"><span class="ficon"><svg viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m9 12 2.2 2.2L15.5 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3 data-i18n="feat.f3t"></h3><p data-i18n="feat.f3d"></p></div>
+        <div class="feature card"><span class="ficon"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><h3 data-i18n="feat.f4t"></h3><p data-i18n="feat.f4d"></p></div>
+        <div class="feature card"><span class="ficon"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 18.5h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><h3 data-i18n="feat.f5t"></h3><p data-i18n="feat.f5d"></p></div>
+        <div class="feature card"><span class="ficon"><svg viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><h3 data-i18n="feat.f6t"></h3><p data-i18n="feat.f6d"></p></div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <h2 class="h2" data-i18n="faq.title">الأسئلة الشائعة</h2>
+      <div class="faq">
+        <details class="card"><summary data-i18n="faq.q1"></summary><p data-i18n="faq.a1"></p></details>
+        <details class="card"><summary data-i18n="faq.q2"></summary><p data-i18n="faq.a2"></p></details>
+        <details class="card"><summary data-i18n="faq.q3"></summary><p data-i18n="faq.a3"></p></details>
+        <details class="card"><summary data-i18n="faq.q4"></summary><p data-i18n="faq.a4"></p></details>
+        <details class="card"><summary data-i18n="faq.q5"></summary><p data-i18n="faq.a5"></p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p class="disclaimer" data-i18n="footer.disclaimer"></p>
+    <div class="f-row">
+      <span>© <span id="year"></span> Video Downloader. <span data-i18n="footer.rights">جميع الحقوق محفوظة.</span></span>
+      <span class="f-links"><a href="/privacy" data-i18n="footer.privacy">سياسة الخصوصية</a><a href="/terms" data-i18n="footer.terms">شروط الاستخدام</a></span>
+    </div>
+  </footer>
+
+  <script src="/i18n.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

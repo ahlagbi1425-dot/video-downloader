@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: video-downloader
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    envVars:
+      - key: MAX_CONCURRENT_JOBS
+        value: "2"
+      - key: MAX_FILESIZE_MB
+        value: "1024"
