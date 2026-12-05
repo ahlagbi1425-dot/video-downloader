@@ -64,11 +64,11 @@ app.post('/api/analyze', apiLimiter, async (req, res, next) => {
     const parsed = parseVideoUrl(req.body && req.body.url);
     if (parsed.error) throw new AppError(parsed.error, 400);
 
-    const info = await extractInfo(parsed.url);
+    const info = await extractInfo(parsed.url, parsed.platform);
     const { options, watermark } = buildOptions(info);
     if (!options.length) throw new AppError('NO_VIDEO', 404);
 
-    const token = saveAnalysis({ info, url: parsed.url, platform: parsed.platform, options });
+    const token = saveAnalysis({ info, extraArgs: info.__extraArgs, url: parsed.url, platform: parsed.platform, options });
     res.json({
       token,
       platform: parsed.platform,

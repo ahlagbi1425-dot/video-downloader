@@ -76,8 +76,33 @@ function run(args, { timeoutMs, onLine, onSpawn } = {}) {
   });
 }
 
-async function extractInfo(url) {
-  const { stdout } = await run([...baseArgs(), '-J', '--', url], { timeoutMs: config.analyzeTimeoutMs });
+// YouTube sometimes refuses the default clients from datacenter IPs; try others in turn.
+const YT_CLIENT_FALLBACKS = (process.env.YT_PLAYER_CLIENTS || 'default;tv_simply,web_safari;mweb;android_vr,ios')
+  .split(';').map((s) => s.trim()).filter(Boolean);
+
+async function extractRaw(url, platform) {
+  if (platform !== 'youtube') {
+    return run([...baseArgs(), '-J', '--', url], { timeoutMs: config.analyzeTimeoutMs });
+  }
+  let lastErr;
+  for (const clients of YT_CLIENT_FALLBACKS) {
+    const extra = clients === 'default' ? [] : ['--extractor-args', `youtube:player_client=${clients}`];
+    try {
+      const res = await run([...baseArgs(), ...extra, '-J', '--', url], { timeoutMs: config.analyzeTimeoutMs });
+      res.extractorArgs = extra;
+      return res;
+    } catch (e) {
+      lastErr = e;
+      // Only retry for errors a different client might fix
+      if (!['EXTRACT_FAILED', 'BOT_CHECK', 'LOGIN_REQUIRED', 'NO_VIDEO'].includes(e.code)) throw e;
+    }
+  }
+  if (lastErr && /player response|not a bot/i.test(lastErr.detail || '')) lastErr.code = 'BOT_CHECK', lastErr.status = 503;
+  throw lastErr;
+}
+
+async function extractInfo(url, platform) {
+  const { stdout, extractorArgs } = await extractRaw(url, platform);
   let info;
   try {
     info = JSON.parse(stdout);
@@ -93,6 +118,7 @@ async function extractInfo(url) {
   if (info.is_live || info.live_status === 'is_live') throw new AppError('LIVE_NOT_SUPPORTED', 400);
   if (info.duration && info.duration > config.maxDurationSec) throw new AppError('TOO_LONG', 413);
   if (info.formats && info.formats.length && info.formats.every((f) => f.has_drm)) throw new AppError('DRM', 403);
+  Object.defineProperty(info, '__extraArgs', { value: extractorArgs || [], enumerable: false });
   return info;
 }
 
