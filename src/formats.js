@@ -33,6 +33,9 @@ function buildOptions(info) {
   const bestAudio = audios.sort((a, b) => (b.abr || b.tbr || 0) - (a.abr || a.tbr || 0))[0];
   const separateAudio = Boolean(bestAudio);
 
+  // label by the short side so vertical 720x1280 shows as 720p
+  const short = (f) => (f.width && f.height ? Math.min(f.width, f.height) : f.height || 0);
+  const labelFor = (h) => { const f = pool.find((x) => x.height === h); return qualityLabel(f ? short(f) : h); };
   const heights = [...new Set(pool.map((f) => f.height || 0).filter((h) => h > 0))]
     .sort((a, b) => b - a);
 
@@ -54,7 +57,7 @@ function buildOptions(info) {
   options.push({
     id: 'best',
     kind: 'video',
-    label: maxH ? qualityLabel(maxH) : 'HD',
+    label: maxH ? labelFor(maxH) : 'HD',
     ext: 'mp4',
     original: true,
     height: maxH || null,
@@ -70,7 +73,7 @@ function buildOptions(info) {
     options.push({
       id: `h${h}`,
       kind: 'video',
-      label: qualityLabel(h),
+      label: labelFor(h),
       ext: 'mp4',
       height: h,
       filesize: estimate(h) || null,

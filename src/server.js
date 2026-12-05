@@ -155,7 +155,12 @@ app.use('/api', (req, res) => res.status(404).json({ error: 'NOT_FOUND' }));
 
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
-  if (err instanceof AppError) return res.status(err.status).json({ error: err.code });
+  if (err instanceof AppError) {
+    if (err.detail) console.warn(`[${err.code}] ${String(err.detail).replace(/https?:\/\/\S+/g, '<url>')}`);
+    const body = { error: err.code };
+    if (process.env.HIDE_ERROR_DETAIL !== '1' && err.detail) body.detail = String(err.detail).replace(/https?:\/\/\S+/g, '<url>').slice(0, 300);
+    return res.status(err.status).json(body);
+  }
   if (err.type === 'entity.parse.failed' || err.type === 'entity.too.large') return res.status(400).json({ error: 'INVALID_URL' });
   console.error('Unexpected error:', err.message);
   res.status(500).json({ error: 'SERVER_ERROR' });
