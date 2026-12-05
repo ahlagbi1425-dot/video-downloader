@@ -23,6 +23,8 @@ module.exports = {
   // JS runtime yt-dlp uses for YouTube's player challenges (node is already installed)
   jsRuntime: process.env.YTDLP_JS_RUNTIME ?? 'node',
   ytdlpProxy: process.env.YTDLP_PROXY || '',
+  // Platforms that use the proxy (others go direct to save proxy bandwidth)
+  proxyPlatforms: (process.env.YTDLP_PROXY_PLATFORMS || 'youtube,instagram').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean),
   // For local testing only: extra comma-separated hosts treated as "generic" platform
   testHosts: (process.env.ALLOW_TEST_HOSTS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean),
 };

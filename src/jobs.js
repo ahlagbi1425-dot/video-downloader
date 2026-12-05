@@ -49,6 +49,7 @@ function createJob(analysis, option) {
     option,
     info: analysis.info,
     extraArgs: analysis.extraArgs || [],
+    platform: analysis.platform,
     dir: path.join(config.tmpDir, id),
     createdAt: Date.now(),
   };
@@ -114,7 +115,7 @@ async function execute(job) {
     job.info = null; // free memory
 
     const args = [
-      ...baseArgs(),
+      ...baseArgs(job.platform),
       ...job.extraArgs,
       '--load-info-json', infoPath,
       ...job.option.args,

@@ -4,7 +4,7 @@ const config = require('./config');
 const { AppError, classifyYtdlpError } = require('./errors');
 
 /** Common, safe arguments for every yt-dlp invocation. */
-function baseArgs() {
+function baseArgs(platform) {
   const a = [
     '--ignore-config', // never read config files that could inject options
     '--no-playlist',
@@ -14,7 +14,9 @@ function baseArgs() {
     '--retries', '3',
   ];
   if (config.jsRuntime) a.push('--js-runtimes', config.jsRuntime);
-  if (config.ytdlpProxy) a.push('--proxy', config.ytdlpProxy);
+  if (config.ytdlpProxy && (config.proxyPlatforms.includes('all') || config.proxyPlatforms.includes(platform))) {
+    a.push('--proxy', config.ytdlpProxy);
+  }
   if (config.ffmpegPath) a.push('--ffmpeg-location', config.ffmpegPath);
   return a;
 }
@@ -82,13 +84,13 @@ const YT_CLIENT_FALLBACKS = (process.env.YT_PLAYER_CLIENTS || 'default;tv_simply
 
 async function extractRaw(url, platform) {
   if (platform !== 'youtube') {
-    return run([...baseArgs(), '-J', '--', url], { timeoutMs: config.analyzeTimeoutMs });
+    return run([...baseArgs(platform), '-J', '--', url], { timeoutMs: config.analyzeTimeoutMs });
   }
   let lastErr;
   for (const clients of YT_CLIENT_FALLBACKS) {
     const extra = clients === 'default' ? [] : ['--extractor-args', `youtube:player_client=${clients}`];
     try {
-      const res = await run([...baseArgs(), ...extra, '-J', '--', url], { timeoutMs: config.analyzeTimeoutMs });
+      const res = await run([...baseArgs(platform), ...extra, '-J', '--', url], { timeoutMs: config.analyzeTimeoutMs });
       res.extractorArgs = extra;
       return res;
     } catch (e) {
