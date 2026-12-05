@@ -115,11 +115,12 @@
           <div class="done hidden" id="done">
             <div class="done-head"><span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b data-i18n="status.ready">الملف جاهز!</b><small id="doneFile" dir="auto"></small></div></div>
             <div class="actions">
+              <button type="button" class="cta small hidden" id="galleryBtn"><svg class="cta-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5zM10 9.5v5l4-2.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span id="galleryLabel" data-i18n="btn.gallery">حفظ في الاستوديو</span></button>
               <a class="cta small" id="saveBtn" href="#" download><svg class="cta-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="btn.save">حفظ الملف</span></a>
               <button type="button" class="ghost-btn" id="againBtn" data-i18n="btn.again">تحميل جودة أخرى</button>
               <button type="button" class="ghost-btn" id="newBtn2" data-i18n="result.new">رابط جديد</button>
             </div>
-            <p class="hint" data-i18n="ready.hint"></p>
+            <p class="hint" id="readyHint" data-i18n="ready.hint"></p>
           </div>
         </div>
       </section>

@@ -77,3 +77,20 @@ test('classifies errors', () => {
   assert.equal(classifyYtdlpError('ERROR: This video is DRM protected').code, 'DRM');
   assert.equal(classifyYtdlpError('weird').code, 'EXTRACT_FAILED');
 });
+
+test('labels and selects H.264 so files play on every device', () => {
+  const info = {
+    duration: 60,
+    formats: [
+      { format_id: 'av1', vcodec: 'av01.0.12M.08', acodec: 'none', height: 2160, width: 3840, tbr: 9000 },
+      { format_id: 'vp9', vcodec: 'vp09.00.40.08', acodec: 'none', height: 1440, width: 2560, tbr: 6000 },
+      { format_id: 'avc1080', vcodec: 'avc1.640028', acodec: 'none', height: 1080, width: 1920, tbr: 4000 },
+      { format_id: 'avc720', vcodec: 'avc1.4d401f', acodec: 'none', height: 720, width: 1280, tbr: 2000 },
+      { format_id: 'aud', vcodec: 'none', acodec: 'mp4a.40.2', ext: 'm4a', abr: 128 },
+    ],
+  };
+  const { options } = buildOptions(info);
+  assert.equal(options[0].label, '1080p');
+  for (const o of options.filter((x) => x.kind === 'video')) assert.match(o.args.join(' '), /vcodec:h264/, o.id);
+  assert.ok(!options.find((o) => o.id === 'h2160' || o.id === 'h1440'));
+});

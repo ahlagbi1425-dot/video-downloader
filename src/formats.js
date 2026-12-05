@@ -8,6 +8,9 @@
 const isWatermarked = (f) => /watermark/i.test(`${f.format_note || ''} ${f.format_id || ''}`);
 const hasVideo = (f) => f.vcodec !== 'none' && (f.vcodec || f.height || f.width || f.ext === 'mp4');
 const hasAudio = (f) => f.acodec !== 'none'; // undefined = unknown, assume present
+// H.264 plays on every phone, PC and the iPhone Photos app; VP9/AV1 often don't.
+const isCompat = (f) => !f.vcodec || /^(avc|h264)/i.test(f.vcodec);
+const COMPAT_SORT = ['-S', 'vcodec:h264,acodec:m4a,ext'];
 
 function qualityLabel(h) {
   if (h >= 4320) return '8K';
@@ -27,7 +30,11 @@ function buildOptions(info) {
   const anyWatermarked = formats.some((f) => hasVideo(f) && isWatermarked(f));
   // Prefer the platform's own clean (no-watermark) stream when it exposes one.
   const wmFilter = anyClean && anyWatermarked ? '[format_note!*=watermark]' : '';
-  const pool = formats.filter((f) => hasVideo(f) && (!wmFilter || !isWatermarked(f)));
+  const allVideo = formats.filter((f) => hasVideo(f) && (!wmFilter || !isWatermarked(f)));
+  // List only qualities we can deliver as H.264 when the platform offers H.264 at all,
+  // so the label always matches the file the user actually gets.
+  const compat = allVideo.filter(isCompat);
+  const pool = compat.length ? compat : allVideo;
 
   const audios = formats.filter((f) => f.vcodec === 'none' && f.acodec !== 'none');
   const bestAudio = audios.sort((a, b) => (b.abr || b.tbr || 0) - (a.abr || a.tbr || 0))[0];
@@ -53,7 +60,7 @@ function buildOptions(info) {
     return v && !hasAudio(v) && separateAudio ? 2 : 1;
   };
 
-  // 1) Original / best quality, no re-encoding (just remux into MP4 when possible)
+  // 1) Best quality, no re-encoding, H.264 preferred so it opens on any device
   options.push({
     id: 'best',
     kind: 'video',
@@ -63,7 +70,7 @@ function buildOptions(info) {
     height: maxH || null,
     filesize: estimate(maxH) || null,
     parts: partsFor(maxH),
-    args: ['-f', `bv*${wmFilter}+ba/b${wmFilter}/bv*+ba/b`, '--merge-output-format', 'mp4'],
+    args: ['-f', `bv*${wmFilter}+ba/b${wmFilter}/bv*+ba/b`, ...COMPAT_SORT, '--merge-output-format', 'mp4'],
   });
 
   // 2) Specific resolutions, preferring H.264/AAC for best phone compatibility
@@ -80,7 +87,7 @@ function buildOptions(info) {
       parts: partsFor(h),
       args: [
         '-f', `bv*[height<=${h}]${wmFilter}+ba/b[height<=${h}]${wmFilter}/b[height<=${h}]/b`,
-        '-S', 'vcodec:h264,acodec:m4a,ext',
+        ...COMPAT_SORT,
         '--merge-output-format', 'mp4',
       ],
     });

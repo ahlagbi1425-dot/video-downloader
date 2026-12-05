@@ -10,6 +10,7 @@
     start: $('startBtn'), newBtn: $('newBtn'), newBtn2: $('newBtn2'), progress: $('progress'),
     pStatus: $('pStatus'), pPct: $('pPct'), pBar: $('pBar'), pSize: $('pSize'), pSpeed: $('pSpeed'), pEta: $('pEta'),
     cancel: $('cancelBtn'), done: $('done'), doneFile: $('doneFile'), save: $('saveBtn'), again: $('againBtn'),
+    gallery: $('galleryBtn'), galleryLabel: $('galleryLabel'), readyHint: $('readyHint'), readyTitle: document.querySelector('#done .done-head b'),
     langBtn: $('langBtn'), langLabel: $('langLabel'),
   };
 
@@ -395,21 +396,97 @@
     els.pEta.textContent = j.eta != null && j.status === 'downloading' && j.eta > 0 ? `${fmtDur(j.eta)} ${t('status.eta')}` : '';
   }
 
-  function onReady(job) {
-    clearTimeout(state.poll);
-    const href = `/api/jobs/${job.id}/file`;
-    els.save.href = href;
-    els.save.setAttribute('download', job.filename || '');
-    els.doneFile.textContent = `${job.filename || ''}${job.filesize ? ' — ' + fmtSize(job.filesize) : ''}`;
-    showView('done');
-    // Trigger the native download (works on iOS Safari, Android Chrome and desktop)
+  // ---------- deliver the file ----------
+  const ua = navigator.userAgent;
+  const isIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/i.test(ua);
+  const MAX_SHARE_BYTES = 400 * 1024 * 1024; // keep phone memory safe
+  const MIME = { mp4: 'video/mp4', m4a: 'audio/mp4', mp3: 'audio/mpeg', webm: 'video/webm' };
+  let shareFile = null;
+  let blobUrl = null;
+
+  function canShareFiles() {
+    try {
+      return typeof navigator.canShare === 'function' &&
+        navigator.canShare({ files: [new File([''], 'v.mp4', { type: 'video/mp4' })] });
+    } catch { return false; }
+  }
+
+  function resetDelivery() {
+    shareFile = null;
+    if (blobUrl) URL.revokeObjectURL(blobUrl);
+    blobUrl = null;
+    els.gallery.classList.add('hidden');
+    els.save.classList.remove('ghost-btn');
+    els.save.classList.add('cta');
+    els.readyTitle.textContent = t('status.ready');
+    els.readyHint.textContent = t('ready.hint');
+  }
+
+  function nativeDownload(href, name) {
     const a = document.createElement('a');
     a.href = href;
-    a.download = job.filename || '';
+    a.download = name || '';
     a.rel = 'noopener';
     document.body.append(a);
     a.click();
     a.remove();
+  }
+
+  els.gallery.addEventListener('click', async () => {
+    if (!shareFile) return;
+    try {
+      await navigator.share({ files: [shareFile] });
+    } catch (e) {
+      if (e && e.name === 'AbortError') return; // user closed the sheet
+      nativeDownload(blobUrl || els.save.href, shareFile.name);
+    }
+  });
+
+  async function onReady(job) {
+    clearTimeout(state.poll);
+    resetDelivery();
+    const href = `/api/jobs/${job.id}/file`;
+    const name = job.filename || 'video.mp4';
+    els.save.href = href;
+    els.save.setAttribute('download', name);
+    els.doneFile.textContent = `${name}${job.filesize ? ' — ' + fmtSize(job.filesize) : ''}`;
+    showView('done');
+
+    // iPhone/iPad: browser downloads land in the Files app, so offer the share sheet's
+    // "Save Video" instead, which puts it straight into Photos.
+    const small = !job.filesize || job.filesize <= MAX_SHARE_BYTES;
+    if (isIOS && small && canShareFiles()) {
+      els.readyTitle.textContent = t('status.readyNow');
+      els.readyHint.textContent = t('ready.ios');
+      els.gallery.classList.remove('hidden');
+      els.gallery.disabled = true;
+      els.galleryLabel.textContent = t('btn.preparing');
+      els.save.classList.remove('cta');
+      els.save.classList.add('ghost-btn');
+      const id = job.id;
+      try {
+        const res = await fetch(href);
+        if (!res.ok) throw new Error('fetch');
+        const blob = await res.blob();
+        if (!state.job || state.job.id !== id) return;
+        const ext = (name.split('.').pop() || 'mp4').toLowerCase();
+        shareFile = new File([blob], name, { type: MIME[ext] || blob.type || 'video/mp4' });
+        blobUrl = URL.createObjectURL(blob);
+        els.save.href = blobUrl;
+        if (!navigator.canShare({ files: [shareFile] })) throw new Error('share');
+        els.gallery.disabled = false;
+        els.galleryLabel.textContent = t('btn.gallery');
+      } catch {
+        resetDelivery();
+        nativeDownload(blobUrl || href, name);
+      }
+      return;
+    }
+
+    // Android: downloads show up in the Gallery under the "Download" album.
+    if (isAndroid) els.readyHint.textContent = t('ready.android');
+    nativeDownload(href, name);
   }
 
   // ---------- init ----------
